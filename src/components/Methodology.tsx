@@ -57,8 +57,12 @@ export function Methodology() {
 
           <div className="mt-5 space-y-2 border-t border-white/[0.07] pt-4 font-mono text-[11px] leading-relaxed text-[#86868B]">
             <p>
-              sub-score = 100 · exp(−d² / 2σ²), where d = distance outside the ideal range (0
-              inside).
+              inside the ideal range: sub-score = 100 − 14 · (Δ / half-width)², peaking at 100 only
+              at the range centre and 86 at its edges.
+            </p>
+            <p>
+              outside the ideal range: sub-score = 86 · exp(−d² / 2σ²), where d = distance outside
+              the range.
             </p>
             <p>
               overall = exp(Σ(weight × ln max(sub-score, 20)) / Σ(weight)) — a weighted geometric

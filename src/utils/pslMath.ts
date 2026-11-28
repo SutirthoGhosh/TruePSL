@@ -293,9 +293,17 @@ export function formatIdealRange(spec: MetricSpec): string {
 // ---------------------------------------------------------------------------
 
 /**
+ * Points the ideal range gives up at its own edges. Only the exact centre of the
+ * range scores 100; the edges score 100 − INNER_TAPER, so merely landing inside
+ * the harmonic band is not full marks.
+ */
+export const INNER_TAPER = 14;
+
+/**
  * Gaussian bell mapping of a measurement onto 0–100.
- * Inside the harmonic range the metric is fully satisfied (100). Outside it the
- * score decays as exp(-d² / 2σ²) with the metric's own tolerance σ.
+ * Inside the harmonic range the score tapers quadratically from 100 at the range
+ * centre to 100 − INNER_TAPER at its edges. Outside the range it continues from
+ * that edge value as exp(-d² / 2σ²) with the metric's own tolerance σ.
  */
 export function gaussianSubScore(value: number, min: number, max: number, sigma: number): {
   subScore: number;
@@ -304,34 +312,42 @@ export function gaussianSubScore(value: number, min: number, max: number, sigma:
   if (!Number.isFinite(value) || !Number.isFinite(min) || !Number.isFinite(max) || !Number.isFinite(sigma) || sigma <= 0) {
     return { subScore: 0, deviation: Number.NaN };
   }
+  const centre = (min + max) / 2;
+  const halfWidth = Math.max((max - min) / 2, 1e-6);
   const delta = value < min ? min - value : value > max ? value - max : 0;
-  const subScore = delta === 0 ? 100 : 100 * Math.exp(-Math.pow(delta, 2) / (2 * Math.pow(sigma, 2)));
+  const edgeScore = 100 - INNER_TAPER;
+  const subScore =
+    delta === 0
+      ? 100 - INNER_TAPER * Math.pow((value - centre) / halfWidth, 2)
+      : edgeScore * Math.exp(-Math.pow(delta, 2) / (2 * Math.pow(sigma, 2)));
   return { subScore: clamp(subScore, 0, 100), deviation: delta };
 }
 
 /**
  * Weighted 0–100 geometry score → 1.0–8.0 PSL scale.
- * Piecewise-linear over fixed anchors so the mapping is auditable: a score of
- * 100 lands on 8.0, 100-point sub-scores below 40 fall into the low tiers.
- * The top anchors are deliberately steep: 7.5+ is reserved for geometry that is
- * near-perfect on every ratio, not for a high average with a weak metric inside it.
+ * Piecewise-linear over fixed anchors so the mapping is auditable. The top band
+ * is deliberately steep: 6.0 needs a geometry score of ~94, 7.0 needs ~98, and
+ * 7.5+ is reserved for geometry that sits on the centre of every ideal range.
  */
 export const PSL_ANCHORS: [number, number][] = [
   [0, 1.0],
   [10, 1.3],
-  [20, 1.7],
-  [30, 2.2],
-  [40, 3.0],
-  [50, 3.6],
-  [60, 4.1],
-  [70, 4.6],
-  [80, 5.0],
-  [85, 5.5],
-  [90, 6.0],
-  [93, 6.5],
-  [96, 6.8],
-  [98, 7.2],
-  [99, 7.6],
+  [20, 1.6],
+  [30, 2.0],
+  [40, 2.4],
+  [50, 2.8],
+  [60, 3.2],
+  [70, 3.7],
+  [75, 4.0],
+  [80, 4.4],
+  [85, 4.8],
+  [88, 5.1],
+  [90, 5.4],
+  [92, 5.7],
+  [94, 6.1],
+  [96, 6.5],
+  [98, 7.0],
+  [99, 7.4],
   [100, 8.0],
 ];
 
