@@ -300,9 +300,12 @@ export function gaussianSubScore(value: number, min: number, max: number, sigma:
   subScore: number;
   deviation: number;
 } {
-  const deviation = value < min ? min - value : value > max ? value - max : 0;
-  const subScore = 100 * Math.exp(-(deviation * deviation) / (2 * sigma * sigma));
-  return { subScore: clamp(subScore, 0, 100), deviation };
+  if (!Number.isFinite(value) || !Number.isFinite(min) || !Number.isFinite(max) || !Number.isFinite(sigma) || sigma <= 0) {
+    return { subScore: 0, deviation: Number.NaN };
+  }
+  const delta = value < min ? min - value : value > max ? value - max : 0;
+  const subScore = delta === 0 ? 100 : 100 * Math.exp(-Math.pow(delta, 2) / (2 * Math.pow(sigma, 2)));
+  return { subScore: clamp(subScore, 0, 100), deviation: delta };
 }
 
 /**
