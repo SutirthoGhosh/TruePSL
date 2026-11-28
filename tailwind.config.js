@@ -10,8 +10,19 @@ export default {
         hairline: 'rgba(255, 255, 255, 0.08)',
         accent: '#30D158',
         muted: '#86868B',
+        coal: '#0B0B0B',
+        paper: '#F5F5F0',
+        lime: '#D7FF3E',
+        flare: '#FF5A1F',
       },
       fontFamily: {
+        cond: [
+          'Impact',
+          'Arial Narrow Bold',
+          'Helvetica Neue Condensed',
+          'Haettenschweiler',
+          'sans-serif',
+        ],
         sans: [
           '-apple-system',
           'BlinkMacSystemFont',

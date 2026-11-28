@@ -105,6 +105,185 @@
   .section-note {
     @apply text-[12px] text-muted;
   }
+
+  /* ---- Poster maximalist language (Analyze page) ------------------------- */
+
+  .pst-cond {
+    font-family: Impact, 'Arial Narrow Bold', 'Helvetica Neue Condensed', Haettenschweiler,
+      sans-serif;
+    text-transform: uppercase;
+    font-weight: 400;
+  }
+
+  .micro {
+    font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .pst-btn {
+    cursor: pointer;
+    border: 1.5px solid #f5f5f0;
+    background: transparent;
+    color: #f5f5f0;
+    padding: 8px 14px;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .pst-btn:hover {
+    background: #f5f5f0;
+    color: #0b0b0b;
+  }
+  .pst-btn:active {
+    transform: translateY(1px);
+  }
+  .pst-btn:focus-visible {
+    outline: 2px solid #ff5a1f;
+    outline-offset: 2px;
+  }
+
+  .pst-btn-ac {
+    background: #d7ff3e;
+    border-color: #d7ff3e;
+    color: #0b0b0b;
+  }
+  .pst-btn-ac:hover {
+    background: #f5f5f0;
+    color: #0b0b0b;
+  }
+
+  .pst-btn-dark {
+    border-color: #0b0b0b;
+    color: #0b0b0b;
+  }
+  .pst-btn-dark:hover {
+    background: #0b0b0b;
+    color: #d7ff3e;
+  }
+  .pst-btn-dark.pst-btn-ac {
+    background: #0b0b0b;
+    border-color: #0b0b0b;
+    color: #d7ff3e;
+  }
+  .pst-btn-dark.pst-btn-ac:hover {
+    background: #d7ff3e;
+    color: #0b0b0b;
+  }
+
+  .pst-card {
+    position: relative;
+    background: #0b0b0b;
+    color: #f5f5f0;
+    padding: 22px;
+    border: 2px solid #0b0b0b;
+  }
+
+  .pst-card-lime {
+    background: #d7ff3e;
+    color: #0b0b0b;
+  }
+
+  .pst-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1.5px solid #d7ff3e;
+    color: #d7ff3e;
+    padding: 7px 11px;
+  }
+
+  .pst-dot {
+    width: 7px;
+    height: 7px;
+    background: #ff5a1f;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .pst-bar {
+    height: 6px;
+    background: #333333;
+    margin: 6px 0 12px;
+  }
+  .pst-bar > i {
+    display: block;
+    height: 100%;
+    background: #d7ff3e;
+  }
+  .pst-bar-flare > i {
+    background: #ff5a1f;
+  }
+
+  .pst-tog {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1c1c1c;
+    padding: 14px 16px;
+    margin: 16px 0;
+    cursor: pointer;
+  }
+  .pst-tg2 {
+    width: 44px;
+    height: 24px;
+    background: #444444;
+    position: relative;
+    display: block;
+    flex-shrink: 0;
+  }
+  .pst-tg2::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    background: #f5f5f0;
+  }
+  .pst-tog input {
+    position: absolute;
+    opacity: 0;
+  }
+  .pst-tog input:checked + .pst-tg2 {
+    background: #d7ff3e;
+  }
+  .pst-tog input:checked + .pst-tg2::after {
+    left: 22px;
+    background: #0b0b0b;
+  }
+  .pst-tog input:focus-visible + .pst-tg2 {
+    outline: 2px solid #ff5a1f;
+  }
+
+  .pst-sg {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    padding: 22px 0;
+    color: #0b0b0b;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    white-space: nowrap;
+    border-top: 2px solid #0b0b0b;
+    align-self: center;
+    width: 100%;
+    justify-content: center;
+  }
+  .pst-sg-n {
+    font-size: 44px;
+    line-height: 1;
+  }
+  .pst-sg-l {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .pst-sg-d {
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
 }
 
 @layer utilities {
@@ -145,9 +324,89 @@
     scrollbar-width: none;
   }
 
+  @keyframes pst-bandin {
+    from {
+      transform: rotate(-8deg) translateX(-900px);
+    }
+    to {
+      transform: rotate(-8deg) translateX(0);
+    }
+  }
+
+  @keyframes pst-fadein {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes pst-mask {
+    from {
+      transform: translateY(105%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes pst-stick {
+    from {
+      opacity: 0;
+      transform: rotate(12deg) scale(0.8);
+    }
+    to {
+      opacity: 1;
+      transform: rotate(3.5deg) scale(1);
+    }
+  }
+
+  @keyframes pst-scroll {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-50%);
+    }
+  }
+
+  .pst-band {
+    transform: rotate(-8deg);
+    animation: pst-bandin 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .pst-photo {
+    animation: pst-fadein 1s 0.5s both;
+  }
+
+  .pst-line {
+    display: block;
+    animation: pst-mask 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .pst-sticker {
+    transform: rotate(3.5deg);
+    animation: pst-stick 0.8s 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+
+  .pst-track {
+    display: flex;
+    flex-direction: column;
+    animation: pst-scroll 22s linear infinite;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .animate-rise,
     .animate-fade {
+      animation: none;
+    }
+    .pst-band,
+    .pst-photo,
+    .pst-line,
+    .pst-sticker,
+    .pst-track {
       animation: none;
     }
   }

@@ -34,7 +34,7 @@ export function Avatar({ image, size = 48, className = '' }: Props) {
       ref={ref}
       aria-hidden="true"
       style={{ width: size, height: size }}
-      className={`shrink-0 rounded-full bg-[#1D1D1F] ring-1 ring-white/10 ${className}`}
+      className={`shrink-0 rounded-full border-2 border-paper bg-lime ${className}`}
     />
   );
 }

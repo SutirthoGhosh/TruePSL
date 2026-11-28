@@ -19,22 +19,19 @@ function ComparisonRow({
   value: string;
   suffix: string;
   pct: number;
-  tone: 'white' | 'green';
+  tone: 'paper' | 'flare';
 }) {
   return (
     <div>
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[13px] text-[#A1A1A6]">{label}</span>
-        <span className="num text-[13px] font-medium text-white">
+      <div className="micro flex items-baseline justify-between gap-3">
+        <span className="text-paper">{label}</span>
+        <span className="text-paper">
           {value}
-          <span className="ml-1 text-[12px] font-normal text-[#86868B]">{suffix}</span>
+          <span className="ml-1 text-[#aaa]">{suffix}</span>
         </span>
       </div>
-      <div className="pill-track mt-2.5">
-        <div
-          className={`h-full rounded-full ${tone === 'green' ? 'bg-accent' : 'bg-[#F5F5F7]'}`}
-          style={{ width: `${pct}%` }}
-        />
+      <div className={`pst-bar ${tone === 'flare' ? 'pst-bar-flare' : ''}`}>
+        <i style={{ width: `${pct}%` }} />
       </div>
     </div>
   );
@@ -46,68 +43,66 @@ export function ScoreSummary({ analysis, image }: Props) {
   const symmetry = analysis.metrics[4]?.value ?? 0;
 
   return (
-    <section className="card animate-rise overflow-hidden">
-      <div className="flex items-center gap-3 border-b border-white/[0.07] px-5 py-4">
+    <section className="pst-card animate-rise">
+      <div className="mb-4 flex items-center gap-3 border-b-[1.5px] border-[#333] pb-3.5">
         <Avatar image={image ?? null} size={44} />
         <div className="min-w-0">
-          <p className="text-[15px] font-semibold tracking-[-0.01em] text-white">Your scan</p>
-          <p className="mt-0.5 truncate text-[12px] text-[#86868B]">478-point mesh · measured</p>
+          <b className="pst-cond block text-[22px] leading-none">Your scan</b>
+          <span className="micro text-[#aaa]">478-point mesh · measured</span>
         </div>
-        <span className="chip ml-auto shrink-0">
-          <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+        <span className="pst-chip micro ml-auto shrink-0">
+          <span className="pst-dot" />
           Deterministic
         </span>
       </div>
 
-      <div className="px-5 pb-7 pt-8 text-center">
-        <p className="label">PSL score</p>
-        <div className="mt-2 flex items-end justify-center gap-2">
-          <span className="num text-[60px] font-semibold leading-none tracking-[-0.04em] text-white sm:text-[68px]">
+      <div className="pb-4 pt-2.5 text-center">
+        <div className="micro text-lime">PSL score</div>
+        <div className="mt-1">
+          <span className="pst-cond text-[96px] leading-none text-lime sm:text-[128px]">
             {analysis.psl.toFixed(1)}
           </span>
-          <span className="num pb-2 text-[15px] text-[#86868B]">/ 8.0</span>
+          <span className="micro ml-1.5 text-[14px] text-paper">/ 8.0</span>
         </div>
-        <p className="mt-3 text-[15px] font-medium text-white">{analysis.tier.label}</p>
-        <p className="mx-auto mt-1 max-w-[22rem] text-[12.5px] leading-relaxed text-[#86868B]">
+        <p className="pst-cond mt-1 text-[20px] leading-none text-paper">{analysis.tier.label}</p>
+        <p className="mt-1.5 text-[11.5px] leading-[1.7] tracking-[0.04em] text-[#ccc]">
           {analysis.tier.note}
         </p>
       </div>
 
-      <div className="space-y-4 px-5">
-        <ComparisonRow
-          label="Overall"
-          value={analysis.overallSubScore.toFixed(1)}
-          suffix="/100"
-          pct={overallPct}
-          tone="white"
-        />
-        <ComparisonRow
-          label="PSL rating"
-          value={analysis.psl.toFixed(1)}
-          suffix="/8.0"
-          pct={pslPct}
-          tone="green"
-        />
-      </div>
+      <ComparisonRow
+        label="Overall"
+        value={analysis.overallSubScore.toFixed(1)}
+        suffix="/100"
+        pct={overallPct}
+        tone="paper"
+      />
+      <ComparisonRow
+        label="PSL rating"
+        value={analysis.psl.toFixed(1)}
+        suffix="/8.0"
+        pct={pslPct}
+        tone="flare"
+      />
 
-      <div className="mt-6 grid grid-cols-2 divide-x divide-white/[0.07] border-t border-white/[0.07]">
-        <div className="px-5 py-4">
-          <p className="label">Symmetry</p>
-          <p className="num mt-1.5 text-[18px] font-semibold text-white">
+      <div className="mt-3.5 grid grid-cols-2 border-t-[1.5px] border-[#333]">
+        <div className="py-3.5">
+          <span className="micro text-lime">Symmetry</span>
+          <span className="pst-cond mt-0.5 block text-[36px] leading-none text-paper">
             {symmetry.toFixed(1)}
-            <span className="ml-1 text-[12px] font-normal text-[#86868B]">%</span>
-          </p>
+            <small className="micro ml-1"> %</small>
+          </span>
         </div>
-        <div className="px-5 py-4">
-          <p className="label">IPD reference</p>
-          <p className="num mt-1.5 text-[18px] font-semibold text-white">
+        <div className="border-l-[1.5px] border-[#333] py-3.5 pl-4">
+          <span className="micro text-lime">IPD reference</span>
+          <span className="pst-cond mt-0.5 block text-[36px] leading-none text-paper">
             {analysis.ipdPx.toFixed(0)}
-            <span className="ml-1 text-[12px] font-normal text-[#86868B]">px</span>
-          </p>
+            <small className="micro ml-1"> px</small>
+          </span>
         </div>
       </div>
 
-      <p className="border-t border-white/[0.07] px-5 py-4 text-[11px] leading-relaxed text-[#6E6E73]">
+      <p className="mt-3 text-[9.5px] uppercase leading-[1.6] tracking-[0.14em] text-[#aaa]">
         4.0–4.5 average · 5.0–5.5 HTN · 6.0–6.5 Chadlite · 7.0+ Chad/Model
       </p>
     </section>

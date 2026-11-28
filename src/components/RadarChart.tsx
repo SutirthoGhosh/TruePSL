@@ -20,7 +20,7 @@ export function RadarChart({ metrics, size = 320 }: Props) {
   return (
     <svg
       viewBox={`0 0 ${size} ${size}`}
-      className="h-auto w-full"
+      className="block h-auto w-full"
       role="img"
       aria-label="Radar chart of the five facial ratios"
     >
@@ -31,8 +31,8 @@ export function RadarChart({ metrics, size = 320 }: Props) {
             .map((p) => `${p.x},${p.y}`)
             .join(' ')}
           fill="none"
-          stroke="rgba(255, 255, 255, 0.08)"
-          strokeWidth={ring === 100 ? 1 : 0.75}
+          stroke="#444444"
+          strokeWidth={1.5}
         />
       ))}
 
@@ -43,15 +43,21 @@ export function RadarChart({ metrics, size = 320 }: Props) {
           y1={cy}
           x2={point.x}
           y2={point.y}
-          stroke="rgba(255, 255, 255, 0.06)"
+          stroke="rgba(68, 68, 68, 0.6)"
           strokeWidth={0.75}
         />
       ))}
 
-      <path d={polygonPath(shape)} fill="rgba(48, 209, 88, 0.12)" stroke="#30D158" strokeWidth={1.5} />
+      <path
+        d={polygonPath(shape)}
+        fill="#D7FF3E"
+        fillOpacity={0.35}
+        stroke="#D7FF3E"
+        strokeWidth={2.5}
+      />
 
       {shape.map((point, i) => (
-        <circle key={i} cx={point.x} cy={point.y} r={2.4} fill="#F5F5F7" />
+        <circle key={i} cx={point.x} cy={point.y} r={2.4} fill="#F5F5F0" />
       ))}
 
       {metrics.map((metric, i) => {
@@ -71,7 +77,7 @@ export function RadarChart({ metrics, size = 320 }: Props) {
                 fontSize: 9,
                 fontFamily: 'inherit',
                 letterSpacing: '0.08em',
-                fill: '#86868B',
+                fill: '#aaa',
               }}
             >
               {metric.spec.shortLabel.toUpperCase()}
@@ -80,7 +86,7 @@ export function RadarChart({ metrics, size = 320 }: Props) {
               x={lx}
               y={ly + 10}
               textAnchor={anchorSide}
-              style={{ fontSize: 11.5, fontWeight: 600, fontFamily: 'inherit', fill: '#F5F5F7' }}
+              style={{ fontSize: 11.5, fontWeight: 600, fontFamily: 'inherit', fill: '#F5F5F0' }}
             >
               {metric.subScore.toFixed(0)}
             </text>

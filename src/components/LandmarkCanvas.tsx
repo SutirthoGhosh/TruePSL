@@ -22,10 +22,10 @@ export const DEFAULT_OVERLAYS: OverlayState = {
   handles: true,
 };
 
-const CYAN = '#22C55E';
-const CYAN_SOFT = 'rgba(34, 197, 94, 0.35)';
-const WHITE = '#E4E4E7';
-const MUTED = '#71717A';
+const CYAN = '#D7FF3E';
+const CYAN_SOFT = 'rgba(215, 255, 62, 0.35)';
+const WHITE = '#F5F5F0';
+const MUTED = '#A1A1A1';
 
 interface Props {
   image: ImageBitmap | null;
@@ -104,7 +104,7 @@ export function LandmarkCanvas({
     if (overlays.mesh) {
       const points = landmarks.map((pt) => ({ x: pt.x * imageWidth, y: pt.y * imageHeight }));
       const connections = tesselation();
-      ctx.strokeStyle = 'rgba(6, 182, 212, 0.16)';
+      ctx.strokeStyle = 'rgba(215, 255, 62, 0.18)';
       ctx.lineWidth = Math.max(0.4, 0.55 * s);
       ctx.beginPath();
       for (const c of connections) {
@@ -116,7 +116,7 @@ export function LandmarkCanvas({
       }
       ctx.stroke();
 
-      ctx.fillStyle = 'rgba(134, 239, 172, 0.6)';
+      ctx.fillStyle = 'rgba(215, 255, 62, 0.6)';
       for (const pt of points) {
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, Math.max(0.7, 1.0 * s), 0, Math.PI * 2);
@@ -308,7 +308,7 @@ export function LandmarkCanvas({
     <div className={className}>
       <canvas
         ref={canvasRef}
-        className="block w-full select-none rounded-2xl border border-white/[0.07] bg-black"
+        className="block w-full select-none border-2 border-coal bg-coal"
         style={{ aspectRatio: `${imageWidth} / ${imageHeight}` }}
       />
     </div>
