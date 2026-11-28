@@ -158,40 +158,33 @@ export function CameraCapture({ onCapture, onClose }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/85 p-3 backdrop-blur-md sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-xl sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label="Camera capture"
     >
-      <div className="w-full max-w-3xl animate-rise overflow-hidden rounded-[24px] border border-hairline bg-panel shadow-[0_50px_140px_-50px_rgba(0,0,0,1)]">
-        <div className="flex items-center justify-between gap-3 border-b border-hairline px-4 py-3">
+      <div className="w-full max-w-3xl animate-rise overflow-hidden rounded-[20px] border border-white/[0.08] bg-panel shadow-2xl">
+        <div className="flex items-center justify-between gap-3 border-b border-white/[0.07] px-5 py-3.5">
           <div className="min-w-0">
-            <p className="label">Camera</p>
-            <p className="mt-0.5 truncate text-[11px] text-zinc-500">
+            <p className="text-[15px] font-semibold tracking-[-0.01em] text-white">Camera</p>
+            <p className="mt-0.5 truncate text-[12px] text-[#86868B]">
               Frames are decoded in this tab — nothing leaves the device
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <span
-              className={[
-                'flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[9px] font-medium uppercase tracking-label',
-                status === 'live'
-                  ? 'border-accent/40 bg-accent/10 text-accent'
-                  : 'border-hairline text-zinc-600',
-              ].join(' ')}
-            >
+            <span className="flex items-center gap-1.5 rounded-full bg-white/[0.06] px-3 py-1 text-[11px] font-medium text-[#A1A1A6]">
               <span
                 className={[
-                  'h-1.5 w-1.5',
-                  status === 'live' ? 'animate-pulse bg-accent' : 'bg-zinc-600',
+                  'h-1.5 w-1.5 rounded-full',
+                  status === 'live' ? 'animate-pulse bg-accent' : 'bg-[#6E6E73]',
                 ].join(' ')}
               />
-              {status === 'live' ? 'live' : status === 'starting' ? 'starting' : 'blocked'}
+              {status === 'live' ? 'Live' : status === 'starting' ? 'Starting' : 'Blocked'}
             </span>
             <button
               type="button"
               onClick={onClose}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-zinc-400 transition-colors hover:text-white"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.06] text-[#A1A1A6] transition-colors hover:bg-white/[0.12] hover:text-white"
               aria-label="Close camera"
             >
               <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none">
@@ -217,9 +210,9 @@ export function CameraCapture({ onCapture, onClose }: Props) {
           {/* framing guides */}
           {status === 'live' && (
             <div className="pointer-events-none absolute inset-0">
-              <div className="absolute inset-x-[18%] inset-y-[8%] rounded-[50%] border border-dashed border-white/25" />
-              <div className="absolute inset-x-[18%] top-1/3 h-px bg-white/15" />
-              <div className="absolute inset-x-[18%] top-2/3 h-px bg-white/15" />
+              <div className="absolute inset-x-[18%] inset-y-[8%] rounded-[50%] border border-dashed border-white/20" />
+              <div className="absolute inset-x-[18%] top-1/3 h-px bg-white/10" />
+              <div className="absolute inset-x-[18%] top-2/3 h-px bg-white/10" />
               <div className="absolute inset-y-[8%] left-1/2 w-px bg-white/[0.08]" />
               {[
                 'left-3 top-3 border-l border-t',
@@ -227,13 +220,10 @@ export function CameraCapture({ onCapture, onClose }: Props) {
                 'left-3 bottom-3 border-b border-l',
                 'right-3 bottom-3 border-b border-r',
               ].map((position) => (
-                <span
-                  key={position}
-                  className={`absolute h-5 w-5 border-accent/50 ${position}`}
-                />
+                <span key={position} className={`absolute h-5 w-5 border-white/40 ${position}`} />
               ))}
               <div className="absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-black/70 to-transparent px-4 pb-3 pt-8">
-                <p className="text-center font-mono text-[9.5px] uppercase tracking-label text-zinc-300">
+                <p className="text-center text-[11.5px] text-white/70">
                   Center your face · eyes level · neutral expression
                 </p>
               </div>
@@ -241,17 +231,15 @@ export function CameraCapture({ onCapture, onClose }: Props) {
           )}
 
           {status === 'starting' && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
-              <div className="h-7 w-7 animate-spin border border-hairline border-t-accent" />
-              <p className="font-mono text-[10px] uppercase tracking-label text-zinc-500">
-                Requesting camera
-              </p>
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
+              <div className="h-7 w-7 animate-spin rounded-full border-2 border-white/15 border-t-white" />
+              <p className="text-[12.5px] text-[#86868B]">Requesting camera…</p>
             </div>
           )}
 
           {status === 'blocked' && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-6 text-center">
-              <div className="flex h-11 w-11 items-center justify-center rounded-full border border-amber-400/40 bg-amber-400/[0.07]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.06] ring-1 ring-inset ring-white/10">
                 <svg viewBox="0 0 24 24" className="h-5 w-5 text-amber-300" fill="none">
                   <path
                     d="M4 8.5A2.5 2.5 0 016.5 6h1L9 4h6l1.5 2h1A2.5 2.5 0 0119 8.5v8A2.5 2.5 0 0116.5 19h-9A2.5 2.5 0 015 16.5v-8z"
@@ -261,8 +249,12 @@ export function CameraCapture({ onCapture, onClose }: Props) {
                   <path d="M4 4l16 16" stroke="currentColor" strokeWidth="1.3" />
                 </svg>
               </div>
-              <p className="max-w-sm text-[12.5px] leading-relaxed text-zinc-300">{message}</p>
-              <button type="button" className="btn py-2" onClick={() => setAttempt((n) => n + 1)}>
+              <p className="max-w-sm text-[13px] leading-relaxed text-[#A1A1A6]">{message}</p>
+              <button
+                type="button"
+                className="btn px-4 py-2 text-[13px]"
+                onClick={() => setAttempt((n) => n + 1)}
+              >
                 Retry camera
               </button>
             </div>
@@ -276,16 +268,16 @@ export function CameraCapture({ onCapture, onClose }: Props) {
           />
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] px-5 py-3.5">
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => setMirrored((prev) => !prev)}
               className={[
-                'rounded-full border px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.1em] transition-colors',
+                'rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors',
                 mirrored
-                  ? 'border-accent/60 bg-accent/10 text-accent'
-                  : 'border-hairline text-zinc-500 hover:text-zinc-300',
+                  ? 'bg-[#F5F5F7] text-black'
+                  : 'bg-white/[0.06] text-[#A1A1A6] hover:text-white',
               ].join(' ')}
             >
               Mirror
@@ -294,7 +286,7 @@ export function CameraCapture({ onCapture, onClose }: Props) {
               <button
                 type="button"
                 onClick={() => setFacing((prev) => (prev === 'user' ? 'environment' : 'user'))}
-                className="rounded-full border border-white/10 px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.1em] text-zinc-500 transition-colors hover:text-zinc-300"
+                className="rounded-full bg-white/[0.06] px-3.5 py-1.5 text-[12px] font-medium text-[#A1A1A6] transition-colors hover:text-white"
               >
                 Switch lens
               </button>
@@ -302,19 +294,21 @@ export function CameraCapture({ onCapture, onClose }: Props) {
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="hidden font-mono text-[9.5px] uppercase tracking-label text-zinc-600 sm:block">
-              space to shoot
-            </span>
+            <span className="hidden text-[11px] text-[#6E6E73] sm:block">Space to shoot</span>
             <button
               type="button"
               onClick={capture}
               disabled={status !== 'live' || capturing}
-              className="group relative flex h-12 w-12 items-center justify-center rounded-full border border-accent/60 bg-accent/10 transition-all hover:bg-accent/20 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-white/90 transition-transform hover:scale-[0.97] active:scale-95 disabled:cursor-not-allowed disabled:border-white/25 disabled:opacity-40"
               aria-label="Take photo"
             >
-              <span className="h-8 w-8 rounded-full border border-accent/70 bg-accent/25 transition-transform group-hover:scale-95 group-active:scale-90" />
+              <span className="h-[42px] w-[42px] rounded-full bg-white" />
             </button>
-            <button type="button" className="btn py-2" onClick={onClose}>
+            <button
+              type="button"
+              className="btn px-4 py-2 text-[13px]"
+              onClick={onClose}
+            >
               Cancel
             </button>
           </div>
