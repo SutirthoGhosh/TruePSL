@@ -2,7 +2,8 @@
  * pslMath.ts — the deterministic facial geometry engine.
  *
  * Input: the 478 normalized 3D landmarks produced by MediaPipe Face Landmarker.
- * Output: five measured ratios, their Gaussian sub-scores, and a weighted PSL value.
+ * Output: five measured ratios, their Gaussian sub-scores, and a weighted PSL value
+ * combined as a geometric mean, so every ratio has to hold at once.
  *
  * Every distance is expressed in pixels and normalized by interpupillary distance
  * (IPD), so the same face photographed from 40 cm or 2 m produces the same ratios.
@@ -197,25 +198,25 @@ export const METRIC_SPECS: MetricSpec[] = [
     label: 'Canthal Tilt',
     shortLabel: 'Canthal',
     unit: '°',
-    idealMin: 4,
+    idealMin: 4.5,
     idealMax: 8,
-    sigma: 2.2,
+    sigma: 2,
     weight: 0.18,
     decimals: 1,
     signed: true,
     domain: [-8, 16],
     formula: 'atan2(Δy lateral − medial, Δx) averaged over both eyes, head roll removed',
     description:
-      'The upward cant of the eye opening. A positive tilt lifts the outer canthus above the inner one; 4°–8° is the harmonic window.',
+      'The upward cant of the eye opening. A positive tilt lifts the outer canthus above the inner one; 4.5°–8° is the harmonic window.',
   },
   {
     id: 'fwhr',
     label: 'Facial Width-to-Height',
     shortLabel: 'fWHR',
     unit: '',
-    idealMin: 1.85,
-    idealMax: 2.05,
-    sigma: 0.14,
+    idealMin: 1.88,
+    idealMax: 2.02,
+    sigma: 0.12,
     weight: 0.24,
     decimals: 2,
     signed: false,
@@ -229,9 +230,9 @@ export const METRIC_SPECS: MetricSpec[] = [
     label: 'Midface Ratio',
     shortLabel: 'Midface',
     unit: '',
-    idealMin: 0.95,
-    idealMax: 1.05,
-    sigma: 0.1,
+    idealMin: 0.96,
+    idealMax: 1.04,
+    sigma: 0.085,
     weight: 0.2,
     decimals: 2,
     signed: false,
@@ -245,9 +246,9 @@ export const METRIC_SPECS: MetricSpec[] = [
     label: 'Jaw-to-Cheekbone',
     shortLabel: 'Jaw/Cheek',
     unit: '',
-    idealMin: 0.78,
-    idealMax: 0.85,
-    sigma: 0.045,
+    idealMin: 0.79,
+    idealMax: 0.84,
+    sigma: 0.04,
     weight: 0.16,
     decimals: 3,
     signed: false,
@@ -261,9 +262,9 @@ export const METRIC_SPECS: MetricSpec[] = [
     label: 'Bilateral Symmetry',
     shortLabel: 'Symmetry',
     unit: '%',
-    idealMin: 96,
+    idealMin: 97,
     idealMax: 100,
-    sigma: 7,
+    sigma: 6,
     weight: 0.22,
     decimals: 1,
     signed: false,
@@ -312,6 +313,8 @@ export function gaussianSubScore(value: number, min: number, max: number, sigma:
  * Weighted 0–100 geometry score → 1.0–8.0 PSL scale.
  * Piecewise-linear over fixed anchors so the mapping is auditable: a score of
  * 100 lands on 8.0, 100-point sub-scores below 40 fall into the low tiers.
+ * The top anchors are deliberately steep: 7.5+ is reserved for geometry that is
+ * near-perfect on every ratio, not for a high average with a weak metric inside it.
  */
 export const PSL_ANCHORS: [number, number][] = [
   [0, 1.0],
@@ -326,8 +329,9 @@ export const PSL_ANCHORS: [number, number][] = [
   [85, 5.5],
   [90, 6.0],
   [93, 6.5],
-  [96, 7.0],
-  [98, 7.5],
+  [96, 6.8],
+  [98, 7.2],
+  [99, 7.6],
   [100, 8.0],
 ];
 
@@ -343,6 +347,9 @@ export function pslFromSubScore(score: number): number {
   }
   return 8;
 }
+
+/** Lowest sub-score the geometric mean sees: below this, a ratio is simply "off". */
+export const SUB_SCORE_FLOOR = 20;
 
 export interface PslTier {
   label: string;
@@ -443,8 +450,17 @@ export function computeAnalysis({ landmarks, width, height }: AnalysisInput): An
 
   const metrics = METRIC_SPECS.map((spec) => buildMetric(spec, raw[spec.id]));
   const weightSum = METRIC_SPECS.reduce((sum, spec) => sum + spec.weight, 0);
+  // Weighted geometric mean: the five ratios are independent constraints, so one
+  // weak ratio cannot be averaged away by four strong ones. Sub-scores are floored
+  // at SUB_SCORE_FLOOR before the log so a single noisy landmark (one metric at 0)
+  // cannot zero out an otherwise measured face.
   const overallSubScore = clamp(
-    metrics.reduce((sum, metric) => sum + metric.contribution, 0) / weightSum,
+    Math.exp(
+      metrics.reduce(
+        (sum, metric) => sum + metric.spec.weight * Math.log(Math.max(metric.subScore, SUB_SCORE_FLOOR)),
+        0,
+      ) / weightSum,
+    ),
     0,
     100,
   );

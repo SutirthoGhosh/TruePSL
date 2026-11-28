@@ -60,7 +60,10 @@ export function Methodology() {
               sub-score = 100 · exp(−d² / 2σ²), where d = distance outside the ideal range (0
               inside).
             </p>
-            <p>overall = Σ(sub-score × weight) / Σ(weight) → mapped to the PSL scale:</p>
+            <p>
+              overall = exp(Σ(weight × ln max(sub-score, 20)) / Σ(weight)) — a weighted geometric
+              mean, so one weak ratio drags the score → mapped to the PSL scale:
+            </p>
             <p className="break-words text-[#6E6E73]">
               {PSL_ANCHORS.map(([x, y]) => `${x}→${y.toFixed(1)}`).join(' · ')}
             </p>
