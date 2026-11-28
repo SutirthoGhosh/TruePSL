@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { track } from '@vercel/analytics/react';
 import { useFaceImage } from '../hooks/useFaceImage';
 import { computeAnalysis, poseIssues, POSE_LIMIT_DEG } from '../utils/pslMath';
 import { downloadBlob, renderReportCard } from '../utils/exportCard';
@@ -65,6 +66,16 @@ export function AnalyzeView() {
   }, [face.landmarks, face.image]);
 
   const issues = poseIssues(face.pose);
+
+  useEffect(() => {
+    if (analysis) {
+      track('analysis_complete', {
+        psl: Number(analysis.psl.toFixed(2)),
+        tier: analysis.tier.label,
+        subScore: Number(analysis.overallSubScore.toFixed(1)),
+      });
+    }
+  }, [analysis]);
   const expressionNote = Boolean(
     face.flags && (face.flags.smiling || face.flags.jawOpen || face.flags.browRaised),
   );

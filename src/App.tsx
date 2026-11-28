@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { AnalyzeView } from './components/AnalyzeView';
 import { CompareView } from './components/CompareView';
 
@@ -173,6 +174,7 @@ export default function App() {
           })}
         </div>
       </nav>
+      <Analytics />
     </div>
   );
 }
