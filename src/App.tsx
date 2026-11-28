@@ -9,6 +9,15 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'compare', label: 'Compare' },
 ];
 
+function nextTab(current: Tab): Tab {
+  const idx = TABS.findIndex((t) => t.id === current);
+  return TABS[(idx + 1) % TABS.length].id;
+}
+function prevTab(current: Tab): Tab {
+  const idx = TABS.findIndex((t) => t.id === current);
+  return TABS[(idx - 1 + TABS.length) % TABS.length].id;
+}
+
 function TabIcon({ id, active }: { id: Tab; active: boolean }) {
   const stroke = active ? '#F5F5F7' : '#6E6E73';
   if (id === 'analyze') {
@@ -80,7 +89,21 @@ export default function App() {
             })}
           </nav>
 
-          <div className="ml-auto flex shrink-0 items-center gap-3 md:ml-0">
+          <div className="ml-auto flex shrink-0 items-center gap-2 md:ml-0">
+            <button
+              type="button"
+              onClick={() => setTab(prevTab(tab))}
+              className="btn px-3 py-1.5 text-[12px]"
+            >
+              Back
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab(nextTab(tab))}
+              className="btn btn-accent px-3 py-1.5 text-[12px]"
+            >
+              Next
+            </button>
             <span className="chip text-[11px]">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" />
               On-device
