@@ -23,4 +23,13 @@ export interface HeadPose {
   fromMatrix: boolean;
 }
 
-export type MetricId = 'canthalTilt' | 'fwhr' | 'midface' | 'jawCheek' | 'symmetry';
+export type MetricId =
+  | 'canthalTilt'
+  | 'fwhr'
+  | 'midface'
+  | 'jawCheek'
+  | 'symmetry'
+  | 'forehead'
+  | 'lowerThird'
+  | 'eyeFissure'
+  | 'noseProjection';

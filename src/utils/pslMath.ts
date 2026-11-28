@@ -200,7 +200,7 @@ export const METRIC_SPECS: MetricSpec[] = [
     idealMin: 4,
     idealMax: 8,
     sigma: 2.2,
-    weight: 0.18,
+    weight: 0.13,
     decimals: 1,
     signed: true,
     domain: [-8, 16],
@@ -216,7 +216,7 @@ export const METRIC_SPECS: MetricSpec[] = [
     idealMin: 1.85,
     idealMax: 2.05,
     sigma: 0.14,
-    weight: 0.24,
+    weight: 0.16,
     decimals: 2,
     signed: false,
     domain: [1.45, 2.45],
@@ -232,7 +232,7 @@ export const METRIC_SPECS: MetricSpec[] = [
     idealMin: 0.95,
     idealMax: 1.05,
     sigma: 0.1,
-    weight: 0.2,
+    weight: 0.12,
     decimals: 2,
     signed: false,
     domain: [0.72, 1.3],
@@ -248,7 +248,7 @@ export const METRIC_SPECS: MetricSpec[] = [
     idealMin: 0.78,
     idealMax: 0.85,
     sigma: 0.045,
-    weight: 0.16,
+    weight: 0.11,
     decimals: 3,
     signed: false,
     domain: [0.58, 1.02],
@@ -264,13 +264,77 @@ export const METRIC_SPECS: MetricSpec[] = [
     idealMin: 96,
     idealMax: 100,
     sigma: 7,
-    weight: 0.22,
+    weight: 0.13,
     decimals: 1,
     signed: false,
     domain: [75, 100],
     formula: '1 − mean(|d_left − d_right| / max) across five paired landmarks, vs. the fitted midline',
     description:
       'Mirror agreement of cheekbones, jaw corners, eye corners and mouth corners against the nose-bridge midline.',
+  },
+  {
+    id: 'forehead',
+    label: 'Forehead / Hairline',
+    shortLabel: 'Forehead',
+    unit: '',
+    idealMin: 0.72,
+    idealMax: 1.0,
+    sigma: 0.16,
+    weight: 0.13,
+    decimals: 2,
+    signed: false,
+    domain: [0.4, 1.7],
+    formula: 'upper third (forehead top 10 → glabella 9) ÷ middle third (glabella 9 → subnasale 2)',
+    description:
+      'Upper-to-middle face height. A high ratio means a tall forehead — the landmark rides up over a receded hairline, so a maturing hairline costs score here.',
+  },
+  {
+    id: 'lowerThird',
+    label: 'Lower-Third Balance',
+    shortLabel: 'Lower 1/3',
+    unit: '',
+    idealMin: 0.9,
+    idealMax: 1.12,
+    sigma: 0.13,
+    weight: 0.12,
+    decimals: 2,
+    signed: false,
+    domain: [0.55, 1.6],
+    formula: 'lower third (subnasale 2 → menton 152) ÷ middle third (glabella 9 → subnasale 2)',
+    description:
+      'Chin and jaw height against the midface. A short lower third reads as a weak, retruded chin; an oversized one reads long-faced.',
+  },
+  {
+    id: 'eyeFissure',
+    label: 'Palpebral Aperture',
+    shortLabel: 'Eye Aperture',
+    unit: '',
+    idealMin: 0.3,
+    idealMax: 0.44,
+    sigma: 0.07,
+    weight: 0.05,
+    decimals: 2,
+    signed: false,
+    domain: [0.12, 0.62],
+    formula: 'eye height (upper lid → lower lid) ÷ eye width (medial → lateral canthus), averaged',
+    description:
+      'Openness of the eye opening. Small ratios read narrow and hooded; large ratios read wide and startled.',
+  },
+  {
+    id: 'noseProjection',
+    label: 'Nasal Projection',
+    shortLabel: 'Nose Proj.',
+    unit: '',
+    idealMin: 0.32,
+    idealMax: 0.55,
+    sigma: 0.14,
+    weight: 0.05,
+    decimals: 2,
+    signed: false,
+    domain: [0.05, 0.9],
+    formula: 'depth (nose tip 1 → subnasale 2, z) ÷ interpupillary distance',
+    description:
+      'How far the nose projects from the face, scaled to eye spacing. Flat profiles score low; an over-projected nose scores low on the other side.',
   },
 ];
 
@@ -433,12 +497,37 @@ export function computeAnalysis({ landmarks, width, height }: AnalysisInput): An
   const midface = midfaceHeight > 1e-6 ? ipd / midfaceHeight : 0;
   const jawCheek = biometricWidth > 1e-6 ? jawWidth / biometricWidth : 0;
 
+  // vertical thirds — a receded hairline inflates the upper third
+  const upperThird = Math.abs(px[LM.glabella].y - px[LM.foreheadTop].y);
+  const middleThird = Math.abs(px[LM.subnasale].y - px[LM.glabella].y);
+  const lowerThird = Math.abs(px[LM.menton].y - px[LM.subnasale].y);
+  const forehead = middleThird > 1e-6 ? upperThird / middleThird : 0;
+  const lowerThirdRatio = middleThird > 1e-6 ? lowerThird / middleThird : 0;
+
+  // palpebral aperture — eye opening height over width, averaged
+  const eyeAperture = (upperLid: number, lowerLid: number, medial: number, lateral: number) => {
+    const height = Math.abs(px[lowerLid].y - px[upperLid].y);
+    const width = Math.abs(px[lateral].x - px[medial].x);
+    return width > 1e-6 ? height / width : 0;
+  };
+  const eyeFissure =
+    (eyeAperture(LM.upperLidR, LM.lowerLidR, LM.medialCanthusR, LM.lateralCanthusR) +
+      eyeAperture(LM.upperLidL, LM.lowerLidL, LM.medialCanthusL, LM.lateralCanthusL)) /
+    2;
+
+  // nasal projection — tip-to-subnasale depth over interpupillary distance
+  const noseProjection = ipd > 1e-6 ? dist3(px[LM.noseTip], px[LM.subnasale]) / ipd : 0;
+
   const raw: Record<MetricId, number> = {
     canthalTilt: canthal.average,
     fwhr,
     midface,
     jawCheek,
     symmetry: symmetry.percent,
+    forehead,
+    lowerThird: lowerThirdRatio,
+    eyeFissure,
+    noseProjection,
   };
 
   const metrics = METRIC_SPECS.map((spec) => buildMetric(spec, raw[spec.id]));

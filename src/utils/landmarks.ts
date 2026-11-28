@@ -3,6 +3,7 @@
 export const LM = {
   // centre line
   glabella: 9,
+  foreheadTop: 10,
   nasion: 168,
   noseTip: 1,
   subnasale: 2,
@@ -20,6 +21,8 @@ export const LM = {
   lateralCanthusL: 263,
   upperLidR: 159,
   upperLidL: 386,
+  lowerLidR: 145,
+  lowerLidL: 372,
 
   // width references
   zygomaticR: 234,
