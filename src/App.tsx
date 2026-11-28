@@ -73,6 +73,18 @@ export default function App() {
         <p className="mt-6 px-1 text-center text-[10px] leading-relaxed text-zinc-600">
           Geometric self-assessment only — not medical, psychological or diagnostic advice.
         </p>
+
+        <p className="mt-2 px-1 text-center text-[10px] text-zinc-600">
+          made by{' '}
+          <a
+            href="https://github.com/SutirthoGhosh"
+            target="_blank"
+            rel="noreferrer noopener"
+            className="font-medium text-zinc-400 underline decoration-white/20 underline-offset-2 transition-colors hover:text-accent"
+          >
+            Sutirtho Ghosh
+          </a>
+        </p>
       </div>
 
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.07] bg-black/85 backdrop-blur-xl">
