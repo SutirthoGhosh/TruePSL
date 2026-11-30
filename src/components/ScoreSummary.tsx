@@ -43,7 +43,7 @@ function ComparisonRow({
 export function ScoreSummary({ analysis, image }: Props) {
   const pslPct = clamp(((analysis.psl - 1) / 7) * 100);
   const overallPct = clamp(analysis.overallSubScore);
-  const symmetry = analysis.metrics[4]?.value ?? 0;
+  const symmetry = analysis.metrics.find((m) => m.spec.id === 'symmetry')?.value ?? 0;
 
   return (
     <section className="card animate-rise overflow-hidden">

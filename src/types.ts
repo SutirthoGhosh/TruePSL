@@ -28,6 +28,7 @@ export type MetricId =
   | 'fwhr'
   | 'midface'
   | 'jawCheek'
+  | 'gonialAngle'
   | 'symmetry'
   | 'forehead'
   | 'lowerThird'

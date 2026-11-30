@@ -216,7 +216,7 @@ export const METRIC_SPECS: MetricSpec[] = [
     idealMin: 1.72,
     idealMax: 2.18,
     sigma: 0.18,
-    weight: 0.2,
+    weight: 0.17,
     decimals: 2,
     signed: false,
     domain: [1.45, 2.45],
@@ -232,7 +232,7 @@ export const METRIC_SPECS: MetricSpec[] = [
     idealMin: 0.95,
     idealMax: 1.05,
     sigma: 0.1,
-    weight: 0.15,
+    weight: 0.14,
     decimals: 2,
     signed: false,
     domain: [0.72, 1.3],
@@ -257,6 +257,22 @@ export const METRIC_SPECS: MetricSpec[] = [
       'Taper of the lower third. Too low reads narrow and soft; too high reads blocky and loses the cheekbone shadow.',
   },
   {
+    id: 'gonialAngle',
+    label: 'Gonial Angle',
+    shortLabel: 'Gonial',
+    unit: '°',
+    idealMin: 108,
+    idealMax: 128,
+    sigma: 12,
+    weight: 0.06,
+    decimals: 1,
+    signed: false,
+    domain: [70, 160],
+    formula: 'angle at each jaw corner (gonion 172/397) between the ramus (toward cheekbone 234/454) and the jawline (toward menton 152), averaged',
+    description:
+      'Sharpness of the jaw corner. An obtuse angle reads round and soft; a tighter angle near 108°–128° gives a defined, chiseled jawline.',
+  },
+  {
     id: 'symmetry',
     label: 'Bilateral Symmetry',
     shortLabel: 'Symmetry',
@@ -264,7 +280,7 @@ export const METRIC_SPECS: MetricSpec[] = [
     idealMin: 92,
     idealMax: 100,
     sigma: 7,
-    weight: 0.15,
+    weight: 0.14,
     decimals: 1,
     signed: false,
     domain: [75, 100],
@@ -328,7 +344,7 @@ export const METRIC_SPECS: MetricSpec[] = [
     idealMin: 0.18,
     idealMax: 0.7,
     sigma: 0.28,
-    weight: 0.03,
+    weight: 0.02,
     decimals: 2,
     signed: false,
     domain: [0.05, 0.95],
@@ -515,6 +531,24 @@ export function computeAnalysis({ landmarks, width, height }: AnalysisInput): An
       eyeAperture(LM.upperLidL, LM.lowerLidL, LM.medialCanthusL, LM.lateralCanthusL)) /
     2;
 
+  // gonial angle — jaw-corner sharpness (obtuse = round/soft, ~108–128° = defined)
+  const gonial = (gonion: Vec3, ramus: Vec3, chin: Vec3) => {
+    const ax = ramus.x - gonion.x;
+    const ay = ramus.y - gonion.y;
+    const bx = chin.x - gonion.x;
+    const by = chin.y - gonion.y;
+    const denom = Math.hypot(ax, ay) * Math.hypot(bx, by);
+    if (denom < 1e-6) return Number.NaN;
+    const cosine = clamp((ax * bx + ay * by) / denom, -1, 1);
+    return Math.acos(cosine) * RAD2DEG;
+  };
+  const gonialAngle = mean(
+    [
+      gonial(px[LM.gonionR], px[LM.zygomaticR], px[LM.menton]),
+      gonial(px[LM.gonionL], px[LM.zygomaticL], px[LM.menton]),
+    ].filter((v) => Number.isFinite(v)),
+  );
+
   // nasal projection — tip-to-subnasale depth over interpupillary distance
   const noseProjection = ipd > 1e-6 ? dist3(px[LM.noseTip], px[LM.subnasale]) / ipd : 0;
 
@@ -523,6 +557,7 @@ export function computeAnalysis({ landmarks, width, height }: AnalysisInput): An
     fwhr,
     midface,
     jawCheek,
+    gonialAngle: Number.isFinite(gonialAngle) ? gonialAngle : 0,
     symmetry: symmetry.percent,
     forehead,
     lowerThird: lowerThirdRatio,
