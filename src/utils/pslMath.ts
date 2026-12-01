@@ -172,29 +172,146 @@ export interface MetricSpec {
   label: string;
   shortLabel: string;
   unit: string;
+  idealMin: number;
+  idealMax: number;
+  /** Gaussian width: how far outside the ideal range costs ~61% of the score. */
+  sigma: number;
+  weight: number;
   decimals: number;
   signed: boolean;
-  /** A display scale only, not a target or ideal range. */
+  /** Display window for the range bar. */
   domain: [number, number];
+  formula: string;
+  description: string;
 }
 
 export const METRIC_SPECS: MetricSpec[] = [
-  { id: 'canthalTilt', label: 'Eye-corner angle', shortLabel: 'Canthal', unit: '°', decimals: 1, signed: true, domain: [-8, 16] },
-  { id: 'fwhr', label: 'Width / height ratio', shortLabel: 'Width/height', unit: '', decimals: 2, signed: false, domain: [1.45, 2.45] },
-  { id: 'midface', label: 'Midface ratio', shortLabel: 'Midface', unit: '', decimals: 2, signed: false, domain: [0.72, 1.3] },
-  { id: 'jawCheek', label: 'Jaw / cheek width ratio', shortLabel: 'Jaw/Cheek', unit: '', decimals: 3, signed: false, domain: [0.58, 1.02] },
-  { id: 'gonialAngle', label: 'Jaw-corner angle', shortLabel: 'Gonial', unit: '°', decimals: 1, signed: false, domain: [70, 160] },
-  { id: 'symmetry', label: 'Landmark bilateral difference', shortLabel: 'Symmetry', unit: '%', decimals: 1, signed: false, domain: [75, 100] },
-  { id: 'forehead', label: 'Upper / middle vertical ratio', shortLabel: 'Upper third', unit: '', decimals: 2, signed: false, domain: [0.2, 1.6] },
-  { id: 'lowerThird', label: 'Lower / middle vertical ratio', shortLabel: 'Lower third', unit: '', decimals: 2, signed: false, domain: [0.5, 1.7] },
-  { id: 'eyeFissure', label: 'Eye opening ratio', shortLabel: 'Eye opening', unit: '', decimals: 2, signed: false, domain: [0.1, 0.65] },
-  { id: 'noseProjection', label: 'Nose depth ratio', shortLabel: 'Nose depth', unit: '', decimals: 2, signed: false, domain: [0.05, 0.95] },
+  {
+    id: 'canthalTilt', label: 'Canthal Tilt', shortLabel: 'Canthal', unit: '°',
+    idealMin: 4, idealMax: 8, sigma: 2.2, weight: 0.15, decimals: 1, signed: true, domain: [-8, 16],
+    formula: 'atan2(Δy lateral − medial, Δx) averaged over both eyes, head roll removed',
+    description: 'The upward cant of the eye opening; 4°–8° is the harmonic window.',
+  },
+  {
+    id: 'fwhr', label: 'Facial Width-to-Height', shortLabel: 'fWHR', unit: '',
+    idealMin: 1.72, idealMax: 2.18, sigma: 0.18, weight: 0.17, decimals: 2, signed: false, domain: [1.45, 2.45],
+    formula: 'bizygomatic width (234→454) ÷ nasion→upper lip height (168→0)',
+    description: 'Total facial width over upper facial height — a dominant driver of facial frame.',
+  },
+  {
+    id: 'midface', label: 'Midface Ratio', shortLabel: 'Midface', unit: '',
+    idealMin: 0.95, idealMax: 1.05, sigma: 0.1, weight: 0.14, decimals: 2, signed: false, domain: [0.72, 1.3],
+    formula: 'interpupillary distance ÷ vertical pupil line→upper lip distance',
+    description: 'Compactness of the midface; near 1.0 reads balanced.',
+  },
+  {
+    id: 'jawCheek', label: 'Jaw-to-Cheekbone', shortLabel: 'Jaw/Cheek', unit: '',
+    idealMin: 0.78, idealMax: 0.85, sigma: 0.045, weight: 0.13, decimals: 3, signed: false, domain: [0.58, 1.02],
+    formula: 'bigonial width (172→397) ÷ bizygomatic width (234→454)',
+    description: 'Taper of the lower third; too high reads blocky, too low reads soft.',
+  },
+  {
+    id: 'gonialAngle', label: 'Gonial Angle', shortLabel: 'Gonial', unit: '°',
+    idealMin: 108, idealMax: 128, sigma: 12, weight: 0.06, decimals: 1, signed: false, domain: [70, 160],
+    formula: 'angle at each jaw corner (gonion 172/397) between ramus (toward 234/454) and jawline (toward menton 152), averaged',
+    description: 'Jaw-corner sharpness; an obtuse angle reads round/soft, ~108°–128° reads defined.',
+  },
+  {
+    id: 'symmetry', label: 'Bilateral Symmetry', shortLabel: 'Symmetry', unit: '%',
+    idealMin: 92, idealMax: 100, sigma: 7, weight: 0.14, decimals: 1, signed: false, domain: [75, 100],
+    formula: '1 − mean(|d_left − d_right| / max) across five paired landmarks vs. the fitted midline',
+    description: 'Mirror agreement of paired landmarks against the nose-bridge midline.',
+  },
+  {
+    id: 'forehead', label: 'Forehead / Hairline', shortLabel: 'Forehead', unit: '',
+    idealMin: 0.35, idealMax: 0.8, sigma: 0.28, weight: 0.08, decimals: 2, signed: false, domain: [0.2, 1.6],
+    formula: 'upper third (forehead top 10 → glabella 9) ÷ middle third (glabella 9 → subnasale 2)',
+    description: 'Upper-to-middle face height; a high ratio reads as a tall forehead / receding hairline.',
+  },
+  {
+    id: 'lowerThird', label: 'Lower-Third Balance', shortLabel: 'Lower 1/3', unit: '',
+    idealMin: 0.82, idealMax: 1.22, sigma: 0.2, weight: 0.07, decimals: 2, signed: false, domain: [0.5, 1.7],
+    formula: 'lower third (subnasale 2 → menton 152) ÷ middle third (glabella 9 → subnasale 2)',
+    description: 'Chin and jaw height against the midface; short reads weak, oversized reads long.',
+  },
+  {
+    id: 'eyeFissure', label: 'Palpebral Aperture', shortLabel: 'Eye Aperture', unit: '',
+    idealMin: 0.24, idealMax: 0.5, sigma: 0.12, weight: 0.04, decimals: 2, signed: false, domain: [0.1, 0.65],
+    formula: 'eye height (upper → lower lid) ÷ eye width (medial → lateral canthus), averaged',
+    description: 'Openness of the eye opening; small reads hooded, large reads wide.',
+  },
+  {
+    id: 'noseProjection', label: 'Nasal Projection', shortLabel: 'Nose Proj.', unit: '',
+    idealMin: 0.18, idealMax: 0.7, sigma: 0.28, weight: 0.02, decimals: 2, signed: false, domain: [0.05, 0.95],
+    formula: 'depth (nose tip 1 → subnasale 2, z) ÷ interpupillary distance',
+    description: 'How far the nose projects, scaled to eye spacing.',
+  },
 ];
 
 export function formatMetricValue(spec: MetricSpec, value: number): string {
   const text = value.toFixed(spec.decimals);
   const sign = spec.signed && value > 0 ? '+' : '';
   return `${sign}${text}${spec.unit}`;
+}
+
+export function formatIdealRange(spec: MetricSpec): string {
+  if (spec.id === 'symmetry') return `${spec.idealMin.toFixed(0)}–100%`;
+  const lo = spec.signed && spec.idealMin > 0 ? `+${spec.idealMin.toFixed(spec.decimals)}` : spec.idealMin.toFixed(spec.decimals);
+  const hi = spec.signed && spec.idealMax > 0 ? `+${spec.idealMax.toFixed(spec.decimals)}` : spec.idealMax.toFixed(spec.decimals);
+  return `${lo}${spec.unit === '°' ? '°' : ''} – ${hi}${spec.unit === '°' ? '°' : ''}`;
+}
+
+// ---------------------------------------------------------------------------
+// scoring
+// ---------------------------------------------------------------------------
+
+/** Gaussian bell mapping of a measurement onto 0–100. */
+export function gaussianSubScore(value: number, min: number, max: number, sigma: number): {
+  subScore: number;
+  deviation: number;
+} {
+  if (!Number.isFinite(value) || !Number.isFinite(min) || !Number.isFinite(max) || !Number.isFinite(sigma) || sigma <= 0) {
+    return { subScore: 0, deviation: Number.NaN };
+  }
+  const delta = value < min ? min - value : value > max ? value - max : 0;
+  const subScore = delta === 0 ? 100 : 100 * Math.exp(-Math.pow(delta, 2) / (2 * Math.pow(sigma, 2)));
+  return { subScore: clamp(subScore, 0, 100), deviation: delta };
+}
+
+/** Weighted 0–100 geometry score → 1.0–8.0 PSL scale (piecewise-linear). */
+export const PSL_ANCHORS: [number, number][] = [
+  [0, 1.0], [10, 1.3], [20, 1.7], [30, 2.2], [40, 3.0], [50, 3.6], [60, 4.1],
+  [70, 4.6], [80, 5.3], [85, 5.9], [90, 6.5], [93, 7.0], [96, 7.5], [98, 7.8], [100, 8.0],
+];
+
+export function pslFromSubScore(score: number): number {
+  const s = clamp(score, 0, 100);
+  for (let i = 0; i < PSL_ANCHORS.length - 1; i += 1) {
+    const [x0, y0] = PSL_ANCHORS[i];
+    const [x1, y1] = PSL_ANCHORS[i + 1];
+    if (s >= x0 && s <= x1) {
+      const t = x1 === x0 ? 0 : (s - x0) / (x1 - x0);
+      return y0 + (y1 - y0) * t;
+    }
+  }
+  return 8;
+}
+
+export interface PslTier {
+  label: string;
+  note: string;
+}
+
+export function tierForPsl(psl: number): PslTier {
+  if (psl >= 7) return { label: 'Chad / Model', note: 'Top of the scale' };
+  if (psl >= 6.5) return { label: 'High Chadlite', note: 'Model-adjacent geometry' };
+  if (psl >= 6) return { label: 'Chadlite', note: '6.0–6.5 band' };
+  if (psl >= 5.5) return { label: 'Low Chadlite', note: 'Just under the chadlite band' };
+  if (psl >= 5) return { label: 'HTN', note: '5.0–5.5 high tier normie' };
+  if (psl >= 4.5) return { label: 'Above Average', note: 'Upper normie range' };
+  if (psl >= 4) return { label: 'Average', note: '4.0–4.5 is the population centre' };
+  if (psl >= 3) return { label: 'Below Average', note: 'Several ratios outside harmony' };
+  return { label: 'Low Tier', note: 'Large deviation from every harmonic range' };
 }
 
 // ---------------------------------------------------------------------------
@@ -205,12 +322,37 @@ export interface MetricResult {
   spec: MetricSpec;
   value: number;
   formatted: string;
+  idealLabel: string;
+  subScore: number;
+  deviation: number;
+  inIdeal: boolean;
   /** Position on the neutral display scale. */
   position: number;
+  idealStart: number;
+  idealEnd: number;
+  contribution: number;
+}
+
+export interface LimitingFactor {
+  id: MetricId;
+  label: string;
+  subScore: number;
+  gainPsl: number;
+}
+
+export interface PotentialResult {
+  potentialSubScore: number;
+  potentialPsl: number;
+  gap: number;
+  limiting: LimitingFactor[];
 }
 
 export interface Analysis {
   metrics: MetricResult[];
+  overallSubScore: number;
+  psl: number;
+  tier: PslTier;
+  potential: PotentialResult;
   ipdPx: number;
   canthal: CanthalTilt;
   symmetryPairs: SymmetryPairResult[];
@@ -224,8 +366,21 @@ export interface AnalysisInput {
 }
 
 function buildMetric(spec: MetricSpec, value: number): MetricResult {
+  const { subScore, deviation } = gaussianSubScore(value, spec.idealMin, spec.idealMax, spec.sigma);
   const [lo, hi] = spec.domain;
-  return { spec, value, formatted: formatMetricValue(spec, value), position: clamp((value - lo) / (hi - lo), 0, 1) };
+  return {
+    spec,
+    value,
+    formatted: formatMetricValue(spec, value),
+    idealLabel: formatIdealRange(spec),
+    subScore,
+    deviation,
+    inIdeal: deviation === 0,
+    position: clamp((value - lo) / (hi - lo), 0, 1),
+    idealStart: clamp((spec.idealMin - lo) / (hi - lo), 0, 1),
+    idealEnd: clamp((spec.idealMax - lo) / (hi - lo), 0, 1),
+    contribution: subScore * spec.weight,
+  };
 }
 
 export function computeAnalysis({ landmarks, width, height }: AnalysisInput): Analysis {
@@ -298,8 +453,48 @@ export function computeAnalysis({ landmarks, width, height }: AnalysisInput): An
   };
 
   const metrics = METRIC_SPECS.map((spec) => buildMetric(spec, raw[spec.id]));
+  const weightSum = METRIC_SPECS.reduce((sum, spec) => sum + spec.weight, 0);
+  const overallSubScore = clamp(
+    metrics.reduce((sum, metric) => sum + metric.contribution, 0) / weightSum,
+    0,
+    100,
+  );
+  const psl = pslFromSubScore(overallSubScore);
+
+  const ranked = metrics
+    .map((metric) => ({
+      id: metric.spec.id,
+      label: metric.spec.shortLabel,
+      subScore: metric.subScore,
+      gain: ((100 - metric.subScore) * metric.spec.weight) / weightSum,
+    }))
+    .sort((a, b) => b.gain - a.gain);
+  const potentialSubScore = clamp(
+    overallSubScore + ranked.slice(0, 2).reduce((sum, m) => sum + m.gain, 0),
+    0,
+    100,
+  );
+  const potentialPsl = pslFromSubScore(potentialSubScore);
+  const potential: PotentialResult = {
+    potentialSubScore,
+    potentialPsl,
+    gap: potentialPsl - psl,
+    limiting: ranked
+      .filter((m) => m.gain > 0.05)
+      .map((m) => ({
+        id: m.id,
+        label: m.label,
+        subScore: m.subScore,
+        gainPsl: pslFromSubScore(clamp(overallSubScore + m.gain, 0, 100)) - psl,
+      })),
+  };
+
   return {
     metrics,
+    overallSubScore,
+    psl,
+    tier: tierForPsl(psl),
+    potential,
     ipdPx: ipd,
     canthal,
     symmetryPairs: symmetry.pairs,
