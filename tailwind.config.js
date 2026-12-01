@@ -4,12 +4,12 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: '#000000',
-        panel: '#1C1C1E',
-        panel2: '#2C2C2E',
+        ink: '#0B0D0F',
+        panel: '#15181A',
+        panel2: '#202427',
         hairline: 'rgba(255, 255, 255, 0.08)',
-        accent: '#30D158',
-        muted: '#86868B',
+        accent: '#77D0B1',
+        muted: '#858D92',
       },
       fontFamily: {
         sans: [

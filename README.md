@@ -1,22 +1,25 @@
-# TruePSL
+# TruePSL — Landmark Explorer
 
-**Deterministic, 100% client-side facial geometry analysis. No LLM hallucinations, no random number generators, and zero server uploads.**
+A browser-based facial-landmark visualization project. MediaPipe Face Landmarker detects 478 landmarks; the app visualizes the mesh and reports approximate geometric observations for educational exploration. It does not rank attractiveness or offer appearance-improvement advice.
 
-Most online "AI face raters" are black-box wrappers that guess arbitrary numbers or upload your photos to remote servers. **TruePSL** extracts **478 real 3D facial landmarks** directly in your browser using MediaPipe Face Landmarker and calculates exact Euclidean distances, angles, and harmonic proportions in real time.
+## Privacy
+- Photo selection and optional camera capture are processed locally in the browser.
+- The current UI does not upload images, transmit measurement data, or use analytics.
+- The website host may record basic request logs.
+- Camera access is optional and browser permission-gated.
+- Export functionality has been removed from this version.
 
-### What It Measures
-- **Canthal Tilt:** Medial-to-lateral canthus angle in degrees.
-- **fWHR (Facial Width-to-Height Ratio):** Bizygomatic width relative to upper facial height.
-- **Midface Ratio:** Interpupillary distance (IPD) normalized against pupil-to-upper-lip height.
-- **Jaw-to-Cheekbone Ratio:** Bigonial-to-bizygomatic width proportion.
-- **Bilateral Symmetry:** Deviation scoring across paired left/right cranial and facial landmarks.
+See the in-app Privacy page at `/privacy` for details.
 
-### Key Features
-- 🔒 **100% Local & Private:** All computer vision inference runs locally in WebAssembly—your photos never leave your device.
-- 📐 **Pure Geometry:** Every score is derived mathematically from normalized landmark coordinates, not an LLM prompt.
-- 🎛️ **Interactive Landmark Overlay & Fine-Tuning:** Inspect the 478-point mesh and drag key anchor points to manually refine alignment.
-- ⚖️ **Side-by-Side Comparison:** Compare focal lengths, lighting, or grooming changes with exact metric deltas.
+## Tech
+- React, TypeScript, Vite, Tailwind CSS
+- MediaPipe Tasks Vision / Face Landmarker
 
-### Tech Stack
-- **Frontend:** React, TypeScript, Tailwind CSS
-- **Computer Vision:** `@mediapipe/tasks-vision` (478 3D Face Landmarks)
+## Development
+```bash
+npm install
+npm run dev
+npm run build
+```
+
+Measurements are approximate and affected by pose, lighting, lens distortion, expression, crop, and model limitations. They are not medical, identity, attractiveness, or worth assessments.
