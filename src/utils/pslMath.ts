@@ -460,11 +460,30 @@ export interface MetricResult {
   contribution: number;
 }
 
+export interface LimitingFactor {
+  id: MetricId;
+  label: string;
+  subScore: number;
+  /** PSL points gained if this single metric reached its ideal (100 sub-score). */
+  gainPsl: number;
+}
+
+export interface PotentialResult {
+  /** Overall sub-score if the two weakest metrics reached their ideal. */
+  potentialSubScore: number;
+  potentialPsl: number;
+  /** potentialPsl − current psl. */
+  gap: number;
+  /** Metrics ranked by how much they hold the score back (largest first). */
+  limiting: LimitingFactor[];
+}
+
 export interface Analysis {
   metrics: MetricResult[];
   overallSubScore: number;
   psl: number;
   tier: PslTier;
+  potential: PotentialResult;
   ipdPx: number;
   canthal: CanthalTilt;
   symmetryPairs: SymmetryPairResult[];
@@ -574,11 +593,41 @@ export function computeAnalysis({ landmarks, width, height }: AnalysisInput): An
   );
   const psl = pslFromSubScore(overallSubScore);
 
+  // potential — what the score becomes if the two weakest metrics reach ideal
+  const ranked = metrics
+    .map((metric) => ({
+      id: metric.spec.id,
+      label: metric.spec.shortLabel,
+      subScore: metric.subScore,
+      gain: ((100 - metric.subScore) * metric.spec.weight) / weightSum,
+    }))
+    .sort((a, b) => b.gain - a.gain);
+  const potentialSubScore = clamp(
+    overallSubScore + ranked.slice(0, 2).reduce((sum, m) => sum + m.gain, 0),
+    0,
+    100,
+  );
+  const potentialPsl = pslFromSubScore(potentialSubScore);
+  const potential: PotentialResult = {
+    potentialSubScore,
+    potentialPsl,
+    gap: potentialPsl - psl,
+    limiting: ranked
+      .filter((m) => m.gain > 0.05)
+      .map((m) => ({
+        id: m.id,
+        label: m.label,
+        subScore: m.subScore,
+        gainPsl: pslFromSubScore(clamp(overallSubScore + m.gain, 0, 100)) - psl,
+      })),
+  };
+
   return {
     metrics,
     overallSubScore,
     psl,
     tier: tierForPsl(psl),
+    potential,
     ipdPx: ipd,
     canthal,
     symmetryPairs: symmetry.pairs,

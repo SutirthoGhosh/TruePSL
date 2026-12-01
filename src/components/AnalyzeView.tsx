@@ -8,6 +8,7 @@ import { Methodology } from './Methodology';
 import { MetricCard } from './MetricCard';
 import { RadarChart } from './RadarChart';
 import { ScoreSummary } from './ScoreSummary';
+import { ImprovePanel } from './ImprovePanel';
 import { CameraCapture } from './CameraCapture';
 import { UploadPanel } from './UploadPanel';
 
@@ -221,6 +222,7 @@ export function AnalyzeView() {
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:items-start">
             <div className="space-y-5">
               <ScoreSummary analysis={analysis} image={face.image.bitmap} />
+              <ImprovePanel analysis={analysis} />
 
               {/* scan overlay */}
               <section className="card overflow-hidden">
@@ -329,7 +331,7 @@ export function AnalyzeView() {
               <section className="card p-5">
                 <div className="flex items-baseline justify-between gap-3">
                   <p className="section-title">Breakdown</p>
-                  <span className="section-note">5 ratios · /100</span>
+                  <span className="section-note">{analysis.metrics.length} ratios · /100</span>
                 </div>
                 <div className="mt-4 grid grid-cols-2 gap-3">
                   {analysis.metrics.map((metric, index) => (

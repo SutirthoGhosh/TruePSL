@@ -107,6 +107,35 @@ export function ScoreSummary({ analysis, image }: Props) {
         </div>
       </div>
 
+      <div className="mt-6 border-t border-white/[0.07] px-5 py-5">
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="label">Potential</p>
+          <span className="num text-[13px] font-medium text-accent">
+            {analysis.potential.potentialPsl.toFixed(1)}
+            <span className="ml-1 text-[12px] font-normal text-[#86868B]">/ 8.0</span>
+          </span>
+        </div>
+        <p className="mt-1.5 text-[12px] leading-relaxed text-[#86868B]">
+          {analysis.potential.gap < 0.05
+            ? 'You are already at your measured ceiling — every ratio sits in its ideal window.'
+            : `Reach ${analysis.potential.gap.toFixed(1)} higher by bringing your two weakest ratios into range.`}
+        </p>
+
+        {analysis.potential.limiting.length > 0 && (
+          <ul className="mt-3 space-y-2">
+            {analysis.potential.limiting.slice(0, 3).map((factor) => (
+              <li key={factor.id} className="flex items-center justify-between gap-3">
+                <span className="truncate text-[12.5px] text-[#C9C9CE]">{factor.label}</span>
+                <span className="num shrink-0 text-[12px] text-[#86868B]">
+                  {factor.subScore.toFixed(0)}/100
+                  <span className="ml-2 text-accent">+{factor.gainPsl.toFixed(1)}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
       <p className="border-t border-white/[0.07] px-5 py-4 text-[11px] leading-relaxed text-[#6E6E73]">
         4.0–4.5 average · 5.0–5.5 HTN · 6.0–6.5 Chadlite · 7.0+ Chad/Model
       </p>
