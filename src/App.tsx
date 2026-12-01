@@ -23,9 +23,9 @@ function PrivacyPage() {
     </div>
     <div className="mt-10 grid gap-4 sm:grid-cols-2">
       <article className="card p-5"><h2 className="section-title">Your photos</h2><p className="mt-2 text-sm leading-6 text-muted">Selected or captured photos are processed in your browser using MediaPipe. The current interface does not upload, store, or transmit your image. Clearing or refreshing the page clears the current session state.</p></article>
-      <article className="card p-5"><h2 className="section-title">Measurements</h2><p className="mt-2 text-sm leading-6 text-muted">Landmarks and geometric measurements are computed locally. No analytics events or measurement values are intentionally sent by the current UI.</p></article>
+      <article className="card p-5"><h2 className="section-title">Measurements</h2><p className="mt-2 text-sm leading-6 text-muted">Landmarks and geometric measurements are computed locally. Measurements are computed locally. They are sent to an AI provider only when you explicitly request an AI explanation.</p></article>
       <article className="card p-5"><h2 className="section-title">Hosting & requests</h2><p className="mt-2 text-sm leading-6 text-muted">The site is hosted by Vercel. Requests to load the website and its static assets may be recorded in hosting infrastructure logs, subject to the host’s policies. MediaPipe model assets are fetched from this site when needed.</p></article>
-      <article className="card p-5"><h2 className="section-title">External services</h2><p className="mt-2 text-sm leading-6 text-muted">The current interface does not send photos or measurements to external AI services. It uses system fonts. The website host may collect basic request logs.</p></article>
+      <article className="card p-5"><h2 className="section-title">External services</h2><p className="mt-2 text-sm leading-6 text-muted">AI explanations are optional. If you explicitly request one, only measurement names and values are sent to the configured AI provider; photos are never sent. The website host may collect basic request logs.</p></article>
       <article className="card p-5"><h2 className="section-title">Camera</h2><p className="mt-2 text-sm leading-6 text-muted">Camera use is optional and begins only after you choose camera capture and grant browser permission. The camera stream is used in-browser for capture and is not sent to TruePSL servers.</p></article>
       <article className="card p-5"><h2 className="section-title">Session data</h2><p className="mt-2 text-sm leading-6 text-muted">Images and detected points are kept in the active browser session only. This version does not provide an export or persistent save feature.</p></article>
     </div>
@@ -55,4 +55,5 @@ function HomeApp() {
   </div>;
 }
 function Footer() {return <footer className="mx-auto w-full max-w-content px-5 pb-12 pt-5 sm:px-8"><div className="flex flex-col gap-3 border-t border-white/[.07] pt-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between"><span>Experimental landmark visualization · measurements are not attractiveness scores.</span><div className="flex items-center gap-4"><a href="/privacy" className="transition hover:text-white">Privacy</a><a href="https://github.com/SutirthoGhosh/TruePSL" target="_blank" rel="noreferrer" className="transition hover:text-white">Source ↗</a></div></div></footer>}
+
 
