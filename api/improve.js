@@ -52,10 +52,18 @@ export default async function handler(req, res) {
     return;
   }
 
-  const apiKey = process.env.OPENAI_API_KEY;
+  // Accept whichever provider key name is configured. A Google/Gemini key
+  // auto-selects the Gemini OpenAI-compatible endpoint and a sensible model.
+  const apiKey =
+    process.env.OPENAI_API_KEY || process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY;
   if (!apiKey) {
     res.statusCode = 503;
-    res.end(JSON.stringify({ error: 'AI coaching is not configured (missing OPENAI_API_KEY).' }));
+    res.end(
+      JSON.stringify({
+        error:
+          'AI coaching is not configured (set OPENAI_API_KEY, GOOGLE_API_KEY, or GEMINI_API_KEY).',
+      }),
+    );
     return;
   }
 
@@ -68,8 +76,15 @@ export default async function handler(req, res) {
     return;
   }
 
-  const model = process.env.OPENAI_MODEL || 'gpt-4o-mini';
-  const baseUrl = (process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, '');
+  const isGoogleKey = !process.env.OPENAI_API_KEY && Boolean(apiKey);
+  const model =
+    process.env.OPENAI_MODEL || (isGoogleKey ? 'gemini-2.0-flash' : 'gpt-4o-mini');
+  const baseUrl = (
+    process.env.OPENAI_BASE_URL ||
+    (isGoogleKey
+      ? 'https://generativelanguage.googleapis.com/v1beta/openai'
+      : 'https://api.openai.com/v1')
+  ).replace(/\/$/, '');
 
   try {
     const messages = [
