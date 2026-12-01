@@ -1,6 +1,13 @@
 // Vercel serverless function — AI looks-improvement coaching.
 // Accepts the measured facial ratios (never the photo) and returns tailored,
-// actionable advice. The API key lives in env vars only (OPENAI_API_KEY).
+// actionable advice. The API key lives in env vars only — never in source.
+//
+// Works with any OpenAI-compatible endpoint. Examples:
+//   OpenAI:   OPENAI_API_KEY=sk-...            OPENAI_MODEL=gpt-4o-mini
+//   Gemini:   OPENAI_API_KEY=<google-ai-key>
+//             OPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+//             OPENAI_MODEL=gemini-2.0-flash
+//   Groq:     OPENAI_API_KEY=gsk-...           OPENAI_BASE_URL=https://api.groq.com/openai/v1
 //
 // Env:
 //   OPENAI_API_KEY   (required)  provider secret
@@ -17,6 +24,12 @@ Do NOT promise bone changes. Do NOT be cruel. Be specific and prioritized.
 Respond with STRICT JSON only, shaped as:
 {"tips":[{"category":string,"title":string,"body":string}]}
 Return 4 to 6 tips, ordered by impact. Each "body" is 1-3 sentences.`;
+
+function stripFences(text) {
+  if (typeof text !== 'string') return '{}';
+  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  return (fenced ? fenced[1] : text).trim();
+}
 
 function buildUserPrompt(payload) {
   const { psl, tier, metrics } = payload || {};
@@ -59,22 +72,27 @@ export default async function handler(req, res) {
   const baseUrl = (process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, '');
 
   try {
-    const upstream = await fetch(`${baseUrl}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model,
-        temperature: 0.7,
-        response_format: { type: 'json_object' },
-        messages: [
-          { role: 'system', content: SYSTEM_PROMPT },
-          { role: 'user', content: buildUserPrompt(payload) },
-        ],
-      }),
-    });
+    const messages = [
+      { role: 'system', content: SYSTEM_PROMPT },
+      { role: 'user', content: buildUserPrompt(payload) },
+    ];
+
+    const call = (body) =>
+      fetch(`${baseUrl}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify(body),
+      });
+
+    // Prefer JSON mode; some providers/models reject response_format, so retry
+    // once without it on a 400 before giving up.
+    let upstream = await call({ model, temperature: 0.7, response_format: { type: 'json_object' }, messages });
+    if (upstream.status === 400) {
+      upstream = await call({ model, temperature: 0.7, messages });
+    }
 
     if (!upstream.ok) {
       const detail = await upstream.text().catch(() => '');
@@ -92,7 +110,7 @@ export default async function handler(req, res) {
     const content = data?.choices?.[0]?.message?.content || '{}';
     let parsed;
     try {
-      parsed = JSON.parse(content);
+      parsed = JSON.parse(stripFences(content));
     } catch {
       res.statusCode = 502;
       res.end(JSON.stringify({ error: 'AI returned an unparseable response.' }));
